@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OGI Data Centers · December 8 Update</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=JetBrains+Mono:wght@300;400;500&family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ── Tokens ─────────────────────────────────────── */
+    :root {
+      --cream:      #ECE8E2;
+      --teal-deep:  #0D5A67;
+      --teal:       #006778;
+      --teal-bright:#0097A7;
+      --teal-light: #80C6C6;
+      --orange:     #DC8044;
+      --peach:      #FFBA7B;
+      --charcoal:   #333333;
+      --white:      #ffffff;
+      /* Ohio Gratings brand, for mockups only (from ohiogratings.com) */
+      --ogi-blue:   #2D6BB4;
+      --ogi-sky:    #2BAAE1;
+      --ogi-ink:    #211F1F;
+      --ogi-steel:  #E9EEF3;
+    }
+
+    /* ── Reset ──────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: var(--teal-deep);
+    }
+
+    /* ── Slide Container ────────────────────────────── */
+    .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+
+    /* ── Individual Slides ──────────────────────────── */
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: flex-start;
+      padding: 72px 100px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      transform: translateY(16px);
+    }
+    .slide.active  { opacity: 1; pointer-events: all; transform: translateY(0); }
+    .slide.exiting { opacity: 0; transform: translateY(-16px); transition: opacity 0.3s ease, transform 0.3s ease; }
+
+    /* ── Themes ─────────────────────────────────────── */
+    .theme-cream { background: var(--cream); }
+    .theme-dark  { background: var(--teal-deep); }
+    .theme-teal  { background: var(--teal); }
+    .theme-warm  { background: linear-gradient(135deg, #F5EDE0 0%, #ECE8E2 60%, rgba(220,128,68,0.12) 100%), var(--cream); }
+
+    /* ── Eyebrow ────────────────────────────────────── */
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; font-weight: 400;
+      text-transform: uppercase; letter-spacing: 1.2px;
+      margin-bottom: 20px;
+    }
+    .theme-dark .eyebrow, .theme-teal .eyebrow { color: var(--teal-light); }
+    .theme-cream .eyebrow, .theme-warm .eyebrow { color: var(--teal-bright); }
+
+    /* ── Headings ───────────────────────────────────── */
+    .slide-title {
+      font-weight: 400; line-height: 1.08; letter-spacing: -2px; max-width: 900px;
+    }
+    .slide-title.xl { font-size: clamp(52px, 7vw, 96px); }
+    .slide-title.lg { font-size: clamp(40px, 5.5vw, 72px); }
+    .slide-title.md { font-size: clamp(32px, 4vw, 52px); }
+    .slide-title.sm { font-size: clamp(28px, 3.2vw, 42px); letter-spacing: -1.2px; }
+    .slide-title em { font-style: italic; color: var(--teal-bright); }
+    .theme-dark .slide-title,  .theme-teal .slide-title  { color: var(--cream); }
+    .theme-dark .slide-title em, .theme-teal .slide-title em { color: var(--peach); }
+    .theme-cream .slide-title, .theme-warm .slide-title  { color: var(--teal-deep); }
+
+    /* ── Body text ──────────────────────────────────── */
+    .slide-body {
+      font-size: clamp(17px, 1.8vw, 21px); font-weight: 300; line-height: 1.6; max-width: 740px; margin-top: 24px;
+    }
+    .theme-dark .slide-body, .theme-teal .slide-body   { color: var(--teal-light); }
+    .theme-cream .slide-body, .theme-warm .slide-body  { color: var(--teal-deep); opacity: 0.8; }
+
+    /* ── Divider ────────────────────────────────────── */
+    .slide-divider { width: 48px; height: 3px; border-radius: 2px; margin: 28px 0; }
+    .theme-dark .slide-divider, .theme-teal .slide-divider { background: var(--peach); }
+    .theme-cream .slide-divider, .theme-warm .slide-divider { background: var(--orange); }
+
+    /* ── Escalation ─────────────────────────────────── */
+    .escalation-wrap { display: flex; flex-direction: column; gap: 0; }
+    .escalation-line { font-size: clamp(36px, 5vw, 64px); font-weight: 400; letter-spacing: -1.5px; line-height: 1.15; color: var(--teal-light); }
+    .escalation-line.faded { opacity: 0.35; }
+    .escalation-line.accent { color: var(--peach); }
+    .escalation-note { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--teal-light); margin-top: 40px; letter-spacing: 0.4px; opacity: 0.8; max-width: 760px; line-height: 1.6; }
+
+    /* ── Facts Grid ─────────────────────────────────── */
+    .facts-grid { display: flex; flex-direction: column; gap: 22px; margin-top: 32px; max-width: 860px; }
+    .fact-row { display: flex; gap: 28px; align-items: flex-start; }
+    .fact-num { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 400; color: var(--orange); padding-top: 4px; min-width: 24px; }
+    .fact-content strong { display: block; font-size: 18px; font-weight: 500; color: var(--teal-deep); margin-bottom: 4px; }
+    .fact-content p { font-size: 15px; font-weight: 300; color: var(--teal-deep); opacity: 0.75; line-height: 1.55; }
+
+    /* ── Build Grid ─────────────────────────────────── */
+    .build-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 32px; width: 100%; max-width: 1080px; }
+    .build-grid.four { grid-template-columns: repeat(4, 1fr); }
+    .build-cell { background: rgba(255,255,255,0.7); border-radius: 10px; padding: 20px 22px; border-left: 3px solid var(--teal-bright); }
+    .build-cell .tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+    .build-cell h4 { font-size: 17px; font-weight: 500; color: var(--teal-deep); margin-bottom: 6px; line-height: 1.3; }
+    .build-cell p  { font-size: 14px; font-weight: 300; color: var(--teal-deep); opacity: 0.75; line-height: 1.5; }
+    .build-cell.lead { border-left-color: var(--orange); background: #fff; }
+    .build-cell.muted { opacity: 0.75; border-left-color: var(--teal-light); }
+
+    /* ── ROI List ───────────────────────────────────── */
+    .roi-list { display: flex; flex-direction: column; gap: 18px; margin-top: 32px; max-width: 860px; }
+    .roi-item { display: flex; gap: 20px; align-items: flex-start; }
+    .roi-dot  { width: 8px; height: 8px; background: var(--peach); border-radius: 50%; margin-top: 9px; flex-shrink: 0; }
+    .roi-item p { font-size: 18px; font-weight: 300; color: var(--teal-light); line-height: 1.5; }
+    .roi-item strong { font-weight: 500; color: var(--cream); }
+
+    /* ── Cover ──────────────────────────────────────── */
+    .cover-lockup { display: flex; flex-direction: column; }
+    .cover-sub { font-size: clamp(18px, 2.2vw, 26px); font-weight: 300; color: var(--teal-light); margin-top: 24px; letter-spacing: -0.3px; max-width: 760px; line-height: 1.45; }
+    .cover-meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--teal-light); opacity: 0.7; margin-top: 48px; letter-spacing: 0.6px; }
+
+    /* ── Wordmark ───────────────────────────────────── */
+    .slide-wordmark { position: absolute; bottom: 36px; right: 48px; opacity: 0.25; line-height: 0; }
+    .slide-wordmark svg { height: 18px; width: auto; }
+
+    /* ── Progress / Nav ─────────────────────────────── */
+    .progress-bar { position: fixed; bottom: 0; left: 0; height: 3px; background: var(--peach); transition: width 0.4s ease; z-index: 100; }
+    .slide-counter { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 300; color: rgba(255,255,255,0.35); letter-spacing: 1px; z-index: 100; pointer-events: none; mix-blend-mode: difference; }
+    .nav-btn { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.08); border: none; color: rgba(255,255,255,0.4); font-size: 20px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s, color 0.2s; z-index: 100; backdrop-filter: blur(4px); }
+    .nav-btn:hover { background: rgba(255,255,255,0.18); color: rgba(255,255,255,0.8); }
+    .nav-btn.prev { left: 20px; }
+    .nav-btn.next { right: 20px; }
+    .nav-btn:disabled { opacity: 0; pointer-events: none; }
+
+    /* ── Slide badge ─────────────────────────────────── */
+    .slide-badge { position: absolute; top: 36px; right: 48px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 300; letter-spacing: 1px; opacity: 0.3; }
+    .theme-dark .slide-badge, .theme-teal .slide-badge  { color: var(--cream); }
+    .theme-cream .slide-badge, .theme-warm .slide-badge { color: var(--teal-deep); }
+
+    /* ── Centered variant ───────────────────────────── */
+    .slide.centered { align-items: center; text-align: center; }
+    .slide.centered .slide-divider { margin-left: auto; margin-right: auto; }
+
+    /* ════════════════════════════════════════════════
+       Deck-specific components
+       ════════════════════════════════════════════════ */
+
+    /* Status track: done / today / next */
+    .track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 44px; width: 100%; max-width: 1080px; }
+    .track-step { padding: 26px 28px 28px; border-top: 3px solid rgba(13,90,103,0.18); position: relative; }
+    .track-step::before { content: ''; position: absolute; top: -9px; left: 28px; width: 15px; height: 15px; border-radius: 50%; background: var(--cream); border: 3px solid rgba(13,90,103,0.3); }
+    .track-step.done { border-top-color: var(--teal-bright); }
+    .track-step.done::before { background: var(--teal-bright); border-color: var(--teal-bright); }
+    .track-step.now { border-top-color: var(--orange); background: rgba(255,255,255,0.6); border-radius: 0 0 10px 10px; }
+    .track-step.now::before { background: var(--orange); border-color: var(--orange); box-shadow: 0 0 0 6px rgba(220,128,68,0.18); }
+    .track-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--teal-bright); margin-bottom: 12px; }
+    .track-step.now .track-label { color: var(--orange); }
+    .track-step h4 { font-size: 21px; font-weight: 500; color: var(--teal-deep); margin-bottom: 12px; letter-spacing: -0.3px; }
+    .track-step ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .track-step li { font-size: 14.5px; font-weight: 300; color: var(--teal-deep); opacity: 0.82; line-height: 1.45; padding-left: 16px; position: relative; }
+    .track-step li::before { content: ''; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.4; }
+
+    /* Positioning statement */
+    .statement { font-size: clamp(24px, 2.7vw, 36px); font-weight: 300; line-height: 1.38; letter-spacing: -0.6px; color: var(--teal-deep); max-width: 1000px; }
+    .statement strong { font-weight: 500; }
+    .statement em { font-style: italic; color: var(--orange); }
+    .diff-line { margin-top: 40px; padding: 22px 28px; border-left: 3px solid var(--orange); background: rgba(255,255,255,0.65); border-radius: 0 10px 10px 0; max-width: 1000px; }
+    .diff-line .lbl { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--orange); margin-bottom: 8px; }
+    .diff-line p { font-size: 19px; font-weight: 400; color: var(--teal-deep); line-height: 1.45; }
+
+    /* Menu rows */
+    .menu { width: 100%; max-width: 1080px; margin-top: 32px; display: flex; flex-direction: column; }
+    .menu-row { display: grid; grid-template-columns: 44px 1.15fr 1.6fr 150px; gap: 24px; align-items: center; padding: 17px 0; border-bottom: 1px solid rgba(128,198,198,0.22); }
+    .menu-row:first-child { border-top: 1px solid rgba(128,198,198,0.22); }
+    .menu-num { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--peach); }
+    .menu-name { font-size: 19px; font-weight: 500; color: var(--cream); line-height: 1.3; }
+    .menu-name small { display: block; font-size: 12px; font-family: 'JetBrains Mono', monospace; font-weight: 300; color: var(--peach); letter-spacing: 0.6px; text-transform: uppercase; margin-top: 4px; }
+    .menu-what { font-size: 15px; font-weight: 300; color: var(--teal-light); line-height: 1.5; }
+    .pill { justify-self: end; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.8px; text-transform: uppercase; padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
+    .pill.ok { background: rgba(128,198,198,0.18); color: var(--teal-light); }
+    .pill.wait { background: rgba(255,186,123,0.16); color: var(--peach); border: 1px dashed rgba(255,186,123,0.5); }
+    .menu-foot { display: flex; gap: 40px; margin-top: 26px; font-size: 14px; font-weight: 300; color: var(--teal-light); }
+    .menu-foot b { font-weight: 500; color: var(--cream); }
+
+    /* Campus map */
+    .map-wrap { display: grid; grid-template-columns: 1fr 1.35fr; gap: 56px; width: 100%; align-items: center; }
+    .map-legend { display: flex; flex-direction: column; gap: 13px; margin-top: 28px; }
+    .legend-row { display: flex; gap: 14px; align-items: flex-start; font-size: 14.5px; font-weight: 300; color: var(--teal-light); line-height: 1.45; }
+    .legend-row b { color: var(--cream); font-weight: 500; }
+    .swatch { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; margin-top: 3px; }
+    .map-svg { width: 100%; height: auto; max-height: 64vh; }
+
+    /* Persona cards */
+    .personas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 30px; width: 100%; max-width: 1120px; }
+    .persona { background: #fff; border-radius: 12px; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .persona .who { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--teal-bright); }
+    .persona h4 { font-size: 17px; font-weight: 500; color: var(--teal-deep); line-height: 1.25; }
+    .persona .needs { font-size: 13.5px; font-weight: 300; color: var(--teal-deep); opacity: 0.75; line-height: 1.5; }
+    .persona .say { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(13,90,103,0.12); }
+    .persona .say span { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--orange); display: block; margin-bottom: 6px; }
+    .persona .say p { font-size: 17px; font-weight: 400; font-style: italic; color: var(--teal-deep); line-height: 1.3; letter-spacing: -0.2px; }
+    .persona-foot { margin-top: 18px; font-size: 14px; font-weight: 300; color: var(--teal-deep); opacity: 0.7; }
+
+    /* Two-column proof */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 34px; width: 100%; max-width: 1080px; }
+    .col-head { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase; padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px solid rgba(128,198,198,0.3); }
+    .theme-dark .col-head { color: var(--peach); }
+    .theme-cream .col-head, .theme-warm .col-head { color: var(--orange); border-bottom-color: rgba(13,90,103,0.15); }
+    .col-list { list-style: none; }
+    .col-list li { padding: 12px 0; font-size: 16px; font-weight: 300; line-height: 1.45; border-bottom: 1px solid rgba(128,198,198,0.12); }
+    .theme-dark .col-list li { color: var(--teal-light); }
+    .theme-dark .col-list li b { color: var(--cream); font-weight: 500; }
+    .theme-cream .col-list li { color: var(--teal-deep); border-bottom-color: rgba(13,90,103,0.08); }
+    .theme-cream .col-list li b { font-weight: 500; }
+    .col-list li s { opacity: 0.55; }
+
+    /* Asset index (section divider) */
+    .asset-index { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 40px; width: 100%; max-width: 1080px; }
+    .asset { border: 1px solid rgba(255,186,123,0.28); border-radius: 10px; padding: 16px 18px; }
+    .asset .n { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--peach); margin-bottom: 8px; }
+    .asset h5 { font-size: 15.5px; font-weight: 500; color: var(--cream); margin-bottom: 4px; }
+    .asset p { font-size: 12.5px; font-weight: 300; color: var(--teal-light); line-height: 1.45; }
+
+    /* Mockup slide layout */
+    .mock-split { display: grid; grid-template-columns: minmax(300px, 0.72fr) minmax(0, 1.28fr); gap: 52px; width: 100%; align-items: center; }
+    .mock-notes { list-style: none; margin-top: 26px; display: flex; flex-direction: column; gap: 12px; }
+    .mock-notes li { display: flex; gap: 12px; font-size: 14.5px; font-weight: 300; line-height: 1.45; }
+    .theme-cream .mock-notes li { color: var(--teal-deep); }
+    .theme-dark .mock-notes li { color: var(--teal-light); }
+    .theme-dark .mock-notes li b { color: var(--cream); font-weight: 500; }
+    .mock-notes .k { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--orange); min-width: 20px; padding-top: 2px; }
+    .theme-dark .mock-notes .k { color: var(--peach); }
+    .mock-stage { position: relative; display: flex; gap: 22px; justify-content: flex-start; align-items: flex-start; }
+    .draft-flag { position: absolute; top: -26px; right: 0; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--orange); }
+    .theme-dark .draft-flag { color: var(--peach); }
+
+    /* ── Ohio Gratings mockup primitives ─────────────── */
+    .ogi { font-family: 'Open Sans', sans-serif; color: var(--ogi-ink); -webkit-font-smoothing: antialiased; }
+    .grate-bg {
+      background-color: #1b2a3a;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.13) 0 2px, transparent 2px 14px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.07) 0 1px, transparent 1px 42px),
+        linear-gradient(135deg, #2D6BB4 0%, #16314f 70%);
+    }
+    .ogi-logo { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 9px; letter-spacing: 0.6px; color: #fff; text-transform: uppercase; }
+    .ogi-logo i { width: 14px; height: 14px; display: inline-block; background: linear-gradient(135deg, var(--ogi-sky) 0 50%, var(--ogi-blue) 50% 100%); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+    .ogi-logo.dark { color: var(--ogi-ink); }
+    .ogi-btn { display: inline-block; background: var(--ogi-blue); color: #fff; font-weight: 700; font-size: 8.5px; letter-spacing: 0.4px; text-transform: uppercase; padding: 7px 11px; border-radius: 2px; }
+    .ogi-btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.6); }
+    .ogi-btn.sky { background: var(--ogi-sky); }
+    .ogi-eyebrow { font-weight: 700; font-size: 8px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ogi-sky); }
+
+    /* Browser frame */
+    .browser { width: 100%; max-width: 720px; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 24px 60px rgba(13,90,103,0.22), 0 2px 6px rgba(0,0,0,0.08); }
+    .browser-bar { height: 30px; background: #e8e6e3; display: flex; align-items: center; gap: 6px; padding: 0 12px; }
+    .browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: #c9c5bf; display: inline-block; }
+    .browser-url { margin-left: 14px; flex: 1; height: 18px; border-radius: 9px; background: #fff; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #777; display: flex; align-items: center; padding: 0 10px; }
+    .web-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 22px; background: var(--ogi-ink); }
+    .web-nav .links { display: flex; gap: 14px; font-size: 7.5px; color: rgba(255,255,255,0.75); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .web-hero { padding: 30px 26px 28px; color: #fff; }
+    .web-hero h1 { font-size: 25px; font-weight: 800; line-height: 1.12; margin: 8px 0 10px; max-width: 420px; letter-spacing: -0.3px; }
+    .web-hero p { font-size: 10px; line-height: 1.55; color: rgba(255,255,255,0.85); max-width: 400px; margin-bottom: 14px; }
+    .web-hero .btns { display: flex; gap: 8px; }
+    .web-sec { padding: 18px 26px; }
+    .web-sec h3 { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+    .web-sec .sub { font-size: 8.5px; color: #666; margin-bottom: 12px; }
+    .web-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .web-card { background: var(--ogi-steel); border-top: 3px solid var(--ogi-blue); padding: 10px 9px; }
+    .web-card.pending { border-top-color: var(--ogi-sky); }
+    .web-card b { display: block; font-size: 8.5px; font-weight: 700; margin-bottom: 4px; line-height: 1.3; }
+    .web-card span { font-size: 7.5px; color: #555; line-height: 1.45; display: block; }
+    .web-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: #d6dde5; margin-top: 2px; }
+    .web-strip div { background: #fff; padding: 9px 6px; text-align: center; font-size: 7px; font-weight: 700; color: var(--ogi-blue); text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.3; }
+    .web-strip div i { display: block; font-style: normal; font-size: 12px; color: var(--ogi-sky); margin-bottom: 3px; font-weight: 800; }
+    .web-cta { display: flex; justify-content: space-between; align-items: center; background: var(--ogi-blue); color: #fff; padding: 14px 26px; }
+    .web-cta b { font-size: 11.5px; font-weight: 800; }
+    .web-cta span { font-size: 8px; opacity: 0.85; display: block; margin-top: 2px; }
+
+    /* Annotation pins on mockups */
+    .pin { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--orange); color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px rgba(220,128,68,0.22); z-index: 3; }
+
+    /* Print / document frames */
+    .paper { background-color: #fff; box-shadow: 0 22px 50px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.12); border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+    .sheet { width: 300px; height: 400px; display: flex; flex-direction: column; }
+    .sheet-head { padding: 18px 18px 16px; color: #fff; }
+    .sheet-head h2 { font-size: 17px; font-weight: 800; line-height: 1.15; margin: 8px 0 6px; }
+    .sheet-head p { font-size: 8px; line-height: 1.5; color: rgba(255,255,255,0.85); }
+    .sheet-body { padding: 12px 18px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .sheet-item { display: grid; grid-template-columns: 18px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid #e3e7ec; }
+    .sheet-item i { font-style: normal; font-size: 9px; font-weight: 800; color: var(--ogi-sky); }
+    .sheet-item b { font-size: 8.5px; font-weight: 700; display: block; margin-bottom: 2px; }
+    .sheet-item span { font-size: 7px; color: #555; line-height: 1.45; display: block; }
+    .sheet-foot { padding: 10px 18px; background: var(--ogi-steel); display: flex; justify-content: space-between; align-items: center; }
+    .sheet-foot .qr { width: 34px; height: 34px; background:
+      repeating-linear-gradient(90deg, #211F1F 0 3px, transparent 3px 6px),
+      repeating-linear-gradient(0deg, #211F1F 0 3px, transparent 3px 6px); opacity: 0.85; border: 3px solid #fff; outline: 1px solid #211F1F; }
+    .sheet-foot span { font-size: 7px; color: #444; line-height: 1.4; }
+    .sheet-foot b { font-size: 8px; display: block; color: var(--ogi-ink); }
+
+    .cover-doc { width: 260px; height: 345px; display: flex; flex-direction: column; justify-content: space-between; padding: 22px 20px; color: #fff; }
+    .cover-doc h2 { font-size: 19px; font-weight: 800; line-height: 1.15; margin-top: 10px; }
+    .cover-doc .kicker { font-size: 7.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ogi-sky); }
+    .cover-doc .for { font-size: 7.5px; color: rgba(255,255,255,0.75); line-height: 1.5; }
+    .cover-doc .bar { height: 3px; width: 40px; background: var(--ogi-sky); margin: 12px 0; }
+
+    /* Infographic */
+    .info { width: 420px; padding: 18px 18px 14px; }
+    .info h2 { font-size: 15px; font-weight: 800; line-height: 1.2; margin: 6px 0 4px; }
+    .info .sub { font-size: 8px; color: #666; margin-bottom: 10px; }
+    .info svg { width: 100%; height: auto; display: block; }
+    .info-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin-top: 10px; }
+    .info-legend div { display: flex; gap: 6px; align-items: center; font-size: 7.5px; font-weight: 600; color: #333; }
+    .info-legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+
+    /* LinkedIn card */
+    .li-card { width: 330px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 44px rgba(13,90,103,0.2), 0 1px 4px rgba(0,0,0,0.08); font-family: -apple-system, 'Segoe UI', sans-serif; flex-shrink: 0; }
+    .li-head { display: flex; gap: 8px; padding: 11px 12px 8px; align-items: center; }
+    .li-av { width: 30px; height: 30px; border-radius: 3px; background: var(--ogi-ink); display: flex; align-items: center; justify-content: center; }
+    .li-av i { width: 15px; height: 15px; display: inline-block; background: linear-gradient(135deg, var(--ogi-sky) 0 50%, var(--ogi-blue) 50% 100%); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+    .li-head b { font-size: 10.5px; display: block; color: #191919; }
+    .li-head span { font-size: 8.5px; color: #666; }
+    .li-copy { font-size: 9.5px; line-height: 1.5; color: #191919; padding: 0 12px 9px; }
+    .li-img { height: 172px; padding: 18px 18px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; }
+    .li-img h3 { font-family: 'Open Sans', sans-serif; font-size: 19px; font-weight: 800; line-height: 1.15; max-width: 250px; }
+    .li-img p { font-family: 'Open Sans', sans-serif; font-size: 8.5px; color: rgba(255,255,255,0.85); margin-top: 6px; }
+    .li-foot { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: #f3f2ef; }
+    .li-foot div { font-size: 9px; color: #191919; font-weight: 600; line-height: 1.3; }
+    .li-foot div span { display: block; font-weight: 400; color: #666; font-size: 8px; }
+    .li-foot a { font-size: 9px; font-weight: 600; color: #0a66c2; border: 1px solid #0a66c2; border-radius: 12px; padding: 4px 10px; text-decoration: none; }
+
+    /* Email card */
+    .mail { width: 340px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 44px rgba(13,90,103,0.2), 0 1px 4px rgba(0,0,0,0.08); flex-shrink: 0; }
+    .mail-meta { padding: 11px 14px; border-bottom: 1px solid #eee; font-size: 8.5px; color: #555; line-height: 1.7; font-family: -apple-system, 'Segoe UI', sans-serif; }
+    .mail-meta b { color: #222; font-weight: 600; }
+    .mail-subj { font-size: 12px; font-weight: 700; color: #111; padding: 10px 14px 0; font-family: 'Open Sans', sans-serif; }
+    .mail-body { padding: 8px 14px 14px; font-size: 9px; line-height: 1.6; color: #333; font-family: 'Open Sans', sans-serif; }
+    .mail-body p + p { margin-top: 7px; }
+    .mail-body .ph { background: rgba(43,170,225,0.14); color: var(--ogi-blue); padding: 0 3px; border-radius: 2px; font-weight: 600; }
+    .mail-sig { margin-top: 10px; padding-top: 9px; border-top: 1px solid #eee; font-size: 8px; color: #555; line-height: 1.5; }
+    .mail-sig b { color: #111; }
+
+    /* Funnel / system */
+    .system { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 36px; width: 100%; max-width: 1080px; }
+    .stage { padding: 0 28px 0 0; position: relative; }
+    .stage + .stage { padding-left: 28px; border-left: 1px solid rgba(13,90,103,0.15); }
+    .stage .step { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+    .stage h4 { font-size: 24px; font-weight: 400; color: var(--teal-deep); letter-spacing: -0.6px; margin-bottom: 6px; }
+    .stage .who { font-size: 13.5px; font-weight: 300; color: var(--teal-deep); opacity: 0.7; margin-bottom: 18px; line-height: 1.45; min-height: 40px; }
+    .stage .chip { display: block; background: #fff; border-radius: 8px; padding: 10px 13px; font-size: 14px; font-weight: 400; color: var(--teal-deep); margin-bottom: 8px; border-left: 3px solid var(--teal-bright); }
+    .stage .measure { margin-top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--teal-bright); line-height: 1.6; letter-spacing: 0.3px; }
+
+    /* Timeline */
+    .timeline { width: 100%; max-width: 1120px; margin-top: 36px; position: relative; }
+    .tl-rail { position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: rgba(128,198,198,0.3); }
+    .tl-cols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; position: relative; }
+    .tl-col .dot { width: 24px; height: 24px; border-radius: 50%; background: var(--teal-deep); border: 2px solid var(--teal-light); margin-bottom: 18px; }
+    .tl-col.now .dot { background: var(--peach); border-color: var(--peach); box-shadow: 0 0 0 6px rgba(255,186,123,0.18); }
+    .tl-col.mile .dot { background: var(--teal-light); }
+    .tl-when { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--peach); margin-bottom: 8px; }
+    .tl-col h4 { font-size: 17.5px; font-weight: 500; color: var(--cream); margin-bottom: 10px; line-height: 1.25; }
+    .tl-col ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .tl-col li { font-size: 13px; font-weight: 300; color: var(--teal-light); line-height: 1.45; }
+    .tl-col li.ogi::before { content: 'OGI · '; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--peach); letter-spacing: 0.5px; }
+    .tl-note { margin-top: 30px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--teal-light); opacity: 0.75; letter-spacing: 0.3px; }
+
+    /* Asks */
+    .asks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 40px; margin-top: 30px; width: 100%; max-width: 1080px; }
+    .ask { display: grid; grid-template-columns: 30px 1fr; gap: 12px; padding: 13px 0; border-bottom: 1px solid rgba(13,90,103,0.12); }
+    .ask .n { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--orange); padding-top: 3px; }
+    .ask b { display: block; font-size: 16.5px; font-weight: 500; color: var(--teal-deep); margin-bottom: 3px; }
+    .ask span { font-size: 13.5px; font-weight: 300; color: var(--teal-deep); opacity: 0.72; line-height: 1.45; }
+
+    /* Decisions close */
+    .decisions { display: flex; flex-direction: column; gap: 0; margin-top: 34px; max-width: 900px; width: 100%; }
+    .decision { display: grid; grid-template-columns: 56px 1fr; gap: 18px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid rgba(128,198,198,0.2); }
+    .decision .n { font-size: 34px; font-weight: 300; color: var(--peach); letter-spacing: -1px; }
+    .decision b { display: block; font-size: 21px; font-weight: 400; color: var(--cream); letter-spacing: -0.3px; margin-bottom: 4px; }
+    .decision span { font-size: 14.5px; font-weight: 300; color: var(--teal-light); line-height: 1.45; }
+
+    /* Fit wrapper (added by script) */
+    .slide-inner { width: 100%; display: flex; flex-direction: column; align-items: flex-start; transform-origin: left center; }
+    .slide.centered .slide-inner { align-items: center; transform-origin: center center; }
+    .mock-stage { flex-wrap: nowrap; }
+    .mock-stage .overlap { margin-left: -130px; position: relative; z-index: 2; }
+
+    /* Phones: 16px gutter; the fit script scales each slide down to the screen */
+    @media (max-width: 640px) {
+      .slide { padding: 56px 16px; }
+      .nav-btn { display: none; }
+      .slide-badge { right: 16px; }
+      .slide-wordmark { right: 16px; }
+    }
+
+    /* Short screens: tighten everything a notch */
+    @media (max-height: 760px) {
+      .slide { padding: 56px 88px; }
+      .menu-row { padding: 12px 0; }
+      .personas { margin-top: 22px; }
+      .persona { padding: 18px 16px 16px; gap: 9px; }
+    }
+  </style>
+
+<div class="deck" id="deck">
+
+  <!-- 1 · COVER -->
+  <div class="slide theme-dark active" data-index="0">
+    <div class="eyebrow">Ohio Gratings, Inc. · Data Centers · December 8 update</div>
+    <div class="cover-lockup">
+      <div class="slide-title xl">The message is set.<br><em>Now it goes live.</em></div>
+      <div class="cover-sub">Where the data center launch stands, the page on your site, and the answers that let us finish.</div>
+    </div>
+    <div class="slide-badge">1 / 7</div>
+    <div class="slide-wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 346" fill="none"><path d="M67.2911 5.50427L153.389 200.364C156.561 207.564 166.839 207.505 169.951 200.306L253.818 5.56281C255.227 2.22637 258.516 0.119141 262.099 0.119141H311.726C318.245 0.119141 322.591 6.79204 320.007 12.704L176.588 340.495C175.178 343.773 171.889 345.88 168.307 345.88H157.031C153.448 345.88 150.277 343.773 148.808 340.554L0.808551 12.821C-1.89304 6.85055 2.51172 0.119141 9.03077 0.119141H59.0101C62.5926 0.119141 65.8228 2.22636 67.2911 5.50427Z" fill="#ffffff"/><path d="M449.203 9.12949V332.53C449.203 337.506 445.151 341.545 440.159 341.545H392.059C387.067 341.545 383.014 337.506 383.014 332.53V9.12949C383.014 4.15409 387.067 0.115234 392.059 0.115234H440.159C445.151 0.115234 449.203 4.15409 449.203 9.12949Z" fill="#ffffff"/><path d="M589.735 3.27794L774.617 219.737C780.079 226.117 790.533 222.254 790.533 213.884V9.07281C790.533 4.09741 794.585 0.0585466 799.577 0.0585466H846.209C851.201 0.0585466 855.254 4.09741 855.254 9.07281V332.474C855.254 337.449 851.201 341.488 846.209 341.488H802.573C799.93 341.488 797.404 340.317 795.643 338.269L609.527 118.122C604.124 111.683 593.552 115.546 593.552 123.917V332.415C593.552 337.391 589.5 341.43 584.508 341.43H537.876C532.884 341.43 528.832 337.391 528.832 332.415V9.01426C528.832 4.03886 532.884 0 537.876 0H582.805C585.447 0 587.973 1.17069 589.676 3.16085L589.735 3.27794Z" fill="#ffffff"/><path d="M990.851 3.80473L1063.74 104.191C1067.32 109.166 1074.72 109.166 1078.36 104.191L1152.18 3.74618C1153.89 1.40482 1156.59 0.0585466 1159.47 0.0585466H1215.55C1223.01 0.0585466 1227.24 8.54599 1222.78 14.4579L1105.96 169.925C1104.79 171.505 1104.14 173.378 1104.14 175.31V332.415C1104.140 337.391 1100.09 341.43 1095.1 341.43H1047C1042.01 341.43 1037.95 337.391 1037.95 332.415V174.841C1037.95 172.91 1037.31 170.978 1036.13 169.398L918.672 14.4579C914.15 8.54599 918.437 0 925.896 0H983.569C986.447 0 989.207 1.40482 990.91 3.74618L990.851 3.80473Z" fill="#ffffff"/><path d="M1353.74 9.12949V280.962C1353.74 285.937 1357.79 289.976 1362.78 289.976H1510.96C1515.95 289.976 1520 294.015 1520 298.99V332.53C1520 337.506 1515.95 341.545 1510.96 341.545H1296.59C1291.6 341.545 1287.55 337.506 1287.55 332.53V9.12949C1287.55 4.15409 1291.6 0.115234 1296.59 0.115234H1344.69C1349.68 0.115234 1353.74 4.15409 1353.74 9.12949Z" fill="#ffffff"/></svg></div>
+  </div>
+
+  <div class="slide theme-dark" data-index="1">
+    <div class="eyebrow">What we decided in October</div>
+    <div class="slide-title md">Four decisions, <em>made.</em></div>
+    <div class="decisions">
+      <div class="decision"><div class="n">1</div><div><b>All metal grating.</b><span>Never everything grating. We name the metals you make: carbon steel, stainless steel, and aluminum.</span></div></div>
+      <div class="decision"><div class="n">2</div><div><b>Press-welded and pressure-locked lead.</b><span>Pressure locked means dovetail and swage. Write what the fabricator reads in the spec.</span></div></div>
+      <div class="decision"><div class="n">3</div><div><b>Call it a package.</b><span>Your customers' word. They add or remove lines, and it's still the package.</span></div></div>
+      <div class="decision"><div class="n">4</div><div><b>Launch without waiting on the full package.</b><span>Pieces go live as they're ready.</span></div></div>
+    </div>
+    <div class="slide-badge">2 / 7</div>
+    <div class="slide-wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 346" fill="none"><path d="M67.2911 5.50427L153.389 200.364C156.561 207.564 166.839 207.505 169.951 200.306L253.818 5.56281C255.227 2.22637 258.516 0.119141 262.099 0.119141H311.726C318.245 0.119141 322.591 6.79204 320.007 12.704L176.588 340.495C175.178 343.773 171.889 345.88 168.307 345.88H157.031C153.448 345.88 150.277 343.773 148.808 340.554L0.808551 12.821C-1.89304 6.85055 2.51172 0.119141 9.03077 0.119141H59.0101C62.5926 0.119141 65.8228 2.22636 67.2911 5.50427Z" fill="#ffffff"/><path d="M449.203 9.12949V332.53C449.203 337.506 445.151 341.545 440.159 341.545H392.059C387.067 341.545 383.014 337.506 383.014 332.53V9.12949C383.014 4.15409 387.067 0.115234 392.059 0.115234H440.159C445.151 0.115234 449.203 4.15409 449.203 9.12949Z" fill="#ffffff"/><path d="M589.735 3.27794L774.617 219.737C780.079 226.117 790.533 222.254 790.533 213.884V9.07281C790.533 4.09741 794.585 0.0585466 799.577 0.0585466H846.209C851.201 0.0585466 855.254 4.09741 855.254 9.07281V332.474C855.254 337.449 851.201 341.488 846.209 341.488H802.573C799.93 341.488 797.404 340.317 795.643 338.269L609.527 118.122C604.124 111.683 593.552 115.546 593.552 123.917V332.415C593.552 337.391 589.5 341.43 584.508 341.43H537.876C532.884 341.43 528.832 337.391 528.832 332.415V9.01426C528.832 4.03886 532.884 0 537.876 0H582.805C585.447 0 587.973 1.17069 589.676 3.16085L589.735 3.27794Z" fill="#ffffff"/><path d="M990.851 3.80473L1063.74 104.191C1067.32 109.166 1074.72 109.166 1078.36 104.191L1152.18 3.74618C1153.89 1.40482 1156.59 0.0585466 1159.47 0.0585466H1215.55C1223.01 0.0585466 1227.24 8.54599 1222.78 14.4579L1105.96 169.925C1104.79 171.505 1104.14 173.378 1104.14 175.31V332.415C1104.140 337.391 1100.09 341.43 1095.1 341.43H1047C1042.01 341.43 1037.95 337.391 1037.95 332.415V174.841C1037.95 172.91 1037.31 170.978 1036.13 169.398L918.672 14.4579C914.15 8.54599 918.437 0 925.896 0H983.569C986.447 0 989.207 1.40482 990.91 3.74618L990.851 3.80473Z" fill="#ffffff"/><path d="M1353.74 9.12949V280.962C1353.74 285.937 1357.79 289.976 1362.78 289.976H1510.96C1515.95 289.976 1520 294.015 1520 298.99V332.53C1520 337.506 1515.95 341.545 1510.96 341.545H1296.59C1291.6 341.545 1287.55 337.506 1287.55 332.53V9.12949C1287.55 4.15409 1291.6 0.115234 1296.59 0.115234H1344.69C1349.68 0.115234 1353.74 4.15409 1353.74 9.12949Z" fill="#ffffff"/></svg></div>
+  </div>
+
+  <div class="slide theme-cream" data-index="2">
+    <div class="eyebrow">Where we are</div>
+    <div class="slide-title md">The plan is approved.<br>The page is <em>built.</em></div>
+    <div class="track">
+      <div class="track-step done">
+        <div class="track-label">Done</div>
+        <h4>Message and page</h4>
+        <ul>
+          <li>Positioning, package, and buyers approved</li>
+          <li>Data center page built and staged on your site</li>
+          <li>Copy written for the rest of the launch set</li>
+        </ul>
+      </div>
+      <div class="track-step now">
+        <div class="track-label">Today</div>
+        <h4>Walk it and close gaps</h4>
+        <ul>
+          <li>The page, live</li>
+          <li>What's written and waiting</li>
+          <li>The open questions, answered in the room</li>
+        </ul>
+      </div>
+      <div class="track-step">
+        <div class="track-label">Next</div>
+        <h4>Launch</h4>
+        <ul>
+          <li>Wire the links, take the page live</li>
+          <li>Design the infographic and leave-behind</li>
+          <li>LinkedIn and emails to the six firms</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-badge">3 / 7</div>
+    <div class="slide-wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 346" fill="none"><path d="M67.2911 5.50427L153.389 200.364C156.561 207.564 166.839 207.505 169.951 200.306L253.818 5.56281C255.227 2.22637 258.516 0.119141 262.099 0.119141H311.726C318.245 0.119141 322.591 6.79204 320.007 12.704L176.588 340.495C175.178 343.773 171.889 345.88 168.307 345.88H157.031C153.448 345.88 150.277 343.773 148.808 340.554L0.808551 12.821C-1.89304 6.85055 2.51172 0.119141 9.03077 0.119141H59.0101C62.5926 0.119141 65.8228 2.22636 67.2911 5.50427Z" fill="#0D5A67"/><path d="M449.203 9.12949V332.53C449.203 337.506 445.151 341.545 440.159 341.545H392.059C387.067 341.545 383.014 337.506 383.014 332.53V9.12949C383.014 4.15409 387.067 0.115234 392.059 0.115234H440.159C445.151 0.115234 449.203 4.15409 449.203 9.12949Z" fill="#0D5A67"/><path d="M589.735 3.27794L774.617 219.737C780.079 226.117 790.533 222.254 790.533 213.884V9.07281C790.533 4.09741 794.585 0.0585466 799.577 0.0585466H846.209C851.201 0.0585466 855.254 4.09741 855.254 9.07281V332.474C855.254 337.449 851.201 341.488 846.209 341.488H802.573C799.93 341.488 797.404 340.317 795.643 338.269L609.527 118.122C604.124 111.683 593.552 115.546 593.552 123.917V332.415C593.552 337.391 589.5 341.43 584.508 341.43H537.876C532.884 341.43 528.832 337.391 528.832 332.415V9.01426C528.832 4.03886 532.884 0 537.876 0H582.805C585.447 0 587.973 1.17069 589.676 3.16085L589.735 3.27794Z" fill="#0D5A67"/><path d="M990.851 3.80473L1063.74 104.191C1067.32 109.166 1074.72 109.166 1078.36 104.191L1152.18 3.74618C1153.890 1.40482 1156.59 0.0585466 1159.47 0.0585466H1215.55C1223.01 0.0585466 1227.24 8.54599 1222.78 14.4579L1105.96 169.925C1104.79 171.505 1104.14 173.378 1104.14 175.31V332.415C1104.14 337.391 1100.09 341.43 1095.1 341.43H1047C1042.01 341.43 1037.95 337.391 1037.95 332.415V174.841C1037.95 172.91 1037.31 170.978 1036.13 169.398L918.672 14.4579C914.15 8.54599 918.437 0 925.896 0H983.569C986.447 0 989.207 1.40482 990.91 3.74618L990.851 3.80473Z" fill="#0D5A67"/><path d="M1353.74 9.12949V280.962C1353.74 285.937 1357.79 289.976 1362.78 289.976H1510.96C1515.95 289.976 1520 294.015 1520 298.99V332.53C1520 337.506 1515.95 341.545 1510.96 341.545H1296.59C1291.6 341.545 1287.55 337.506 1287.55 332.53V9.12949C1287.55 4.15409 1291.6 0.115234 1296.59 0.115234H1344.69C1349.68 0.115234 1353.74 4.15409 1353.74 9.12949Z" fill="#0D5A67"/></svg></div>
+  </div>
+
+  <div class="slide theme-dark" data-index="3">
+    <div class="eyebrow">Live demo · ohiogratings.com/data-centers</div>
+    <div class="slide-title lg">It's built.<br><em>Let's look at it.</em></div>
+    <div class="slide-body">Staged on your site and hidden from search until you say go.</div>
+    <ul class="mock-notes">
+      <li><span class="k">1</span><span><b>The promise up top.</b> All the metal grating on the campus. One source.</span></li>
+      <li><span class="k">2</span><span><b>The package as four lines,</b> linked to your product pages and the catalog.</span></li>
+      <li><span class="k">3</span><span><b>Seven places on the campus,</b> so a designer finds their part of the job fast.</span></li>
+      <li><span class="k">4</span><span><b>One ask:</b> request the spec package. That request is our lead signal.</span></li>
+    </ul>
+    <div class="slide-badge">4 / 7</div>
+    <div class="slide-wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 346" fill="none"><path d="M67.2911 5.50427L153.389 200.364C156.561 207.564 166.839 207.505 169.951 200.306L253.818 5.56281C255.227 2.22637 258.516 0.119141 262.099 0.119141H311.726C318.245 0.119141 322.591 6.79204 320.007 12.704L176.588 340.495C175.178 343.773 171.889 345.88 168.307 345.88H157.031C153.448 345.88 150.277 343.773 148.808 340.554L0.808551 12.821C-1.89304 6.85055 2.51172 0.119141 9.03077 0.119141H59.0101C62.5926 0.119141 65.8228 2.22636 67.2911 5.50427Z" fill="#ffffff"/><path d="M449.203 9.12949V332.53C449.203 337.506 445.151 341.545 440.159 341.545H392.059C387.067 341.545 383.014 337.506 383.014 332.53V9.12949C383.014 4.15409 387.067 0.115234 392.059 0.115234H440.159C445.151 0.115234 449.203 4.15409 449.203 9.12949Z" fill="#ffffff"/><path d="M589.735 3.27794L774.617 219.737C780.079 226.117 790.533 222.254 790.533 213.884V9.07281C790.533 4.09741 794.585 0.0585466 799.577 0.0585466H846.209C851.201 0.0585466 855.254 4.09741 855.254 9.07281V332.474C855.254 337.449 851.201 341.488 846.209 341.488H802.573C799.93 341.488 797.404 340.317 795.643 338.269L609.527 118.122C604.124 111.683 593.552 115.546 593.552 123.917V332.415C593.552 337.391 589.5 341.43 584.508 341.43H537.876C532.884 341.43 528.832 337.391 528.832 332.415V9.01426C528.832 4.03886 532.884 0 537.876 0H582.805C585.447 0 587.973 1.17069 589.676 3.16085L589.735 3.27794Z" fill="#ffffff"/><path d="M990.851 3.80473L1063.74 104.191C1067.32 109.166 1074.72 109.166 1078.36 104.191L1152.18 3.74618C1153.89 1.40482 1156.59 0.0585466 1159.47 0.0585466H1215.55C1223.01 0.0585466 1227.24 8.54599 1222.78 14.4579L1105.96 169.925C1104.79 171.505 1104.14 173.378 1104.14 175.31V332.415C1104.140 337.391 1100.09 341.43 1095.1 341.43H1047C1042.01 341.43 1037.95 337.391 1037.95 332.415V174.841C1037.95 172.91 1037.31 170.978 1036.13 169.398L918.672 14.4579C914.15 8.54599 918.437 0 925.896 0H983.569C986.447 0 989.207 1.40482 990.91 3.74618L990.851 3.80473Z" fill="#ffffff"/><path d="M1353.74 9.12949V280.962C1353.74 285.937 1357.79 289.976 1362.78 289.976H1510.96C1515.95 289.976 1520 294.015 1520 298.99V332.53C1520 337.506 1515.95 341.545 1510.96 341.545H1296.59C1291.6 341.545 1287.55 337.506 1287.55 332.53V9.12949C1287.55 4.15409 1291.6 0.115234 1296.59 0.115234H1344.69C1349.68 0.115234 1353.74 4.15409 1353.74 9.12949Z" fill="#ffffff"/></svg></div>
+  </div>
+
+  <div class="slide theme-teal" data-index="4">
+    <div class="eyebrow">The launch set</div>
+    <div class="slide-title lg">Eight pieces.<br><em>Written and waiting.</em></div>
+    <div class="slide-body">Copy is drafted across the set. Design and specs follow your answers.</div>
+    <div class="asset-index">
+      <div class="asset"><div class="n">01</div><h5>Data center page</h5><p>Built. Staged on your site.</p></div>
+      <div class="asset"><div class="n">02</div><h5>Spec infographic</h5><p>Copy written. Design next.</p></div>
+      <div class="asset"><div class="n">03</div><h5>Spec guides</h5><p>Written. Technical lines come from you.</p></div>
+      <div class="asset"><div class="n">04</div><h5>Spec package</h5><p>Waiting on what CAD and submittals exist.</p></div>
+      <div class="asset"><div class="n">05</div><h5>LinkedIn campaign</h5><p>Four ads written.</p></div>
+      <div class="asset"><div class="n">06</div><h5>Communication flows</h5><p>Emails and sales talking points written.</p></div>
+      <div class="asset"><div class="n">07</div><h5>Leave-behind</h5><p>Copy written. Design next.</p></div>
+      <div class="asset"><div class="n">08</div><h5>White paper</h5><p>Status check with Kevin.</p></div>
+    </div>
+    <div class="slide-badge">5 / 7</div>
+    <div class="slide-wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 346" fill="none"><path d="M67.2911 5.50427L153.389 200.364C156.561 207.564 166.839 207.505 169.951 200.306L253.818 5.56281C255.227 2.22637 258.516 0.119141 262.099 0.119141H311.726C318.245 0.119141 322.591 6.79204 320.007 12.704L176.588 340.495C175.178 343.773 171.889 345.88 168.307 345.88H157.031C153.448 345.88 150.277 343.773 148.808 340.554L0.808551 12.821C-1.89304 6.85055 2.51172 0.119141 9.03077 0.119141H59.0101C62.5926 0.119141 65.8228 2.22636 67.2911 5.50427Z" fill="#ffffff"/><path d="M449.203 9.12949V332.53C449.203 337.506 445.151 341.545 440.159 341.545H392.059C387.067 341.545 383.014 337.506 383.014 332.53V9.12949C383.014 4.15409 387.067 0.115234 392.059 0.115234H440.159C445.151 0.115234 449.203 4.15409 449.203 9.12949Z" fill="#ffffff"/><path d="M589.735 3.27794L774.617 219.737C780.079 226.117 790.533 222.254 790.533 213.884V9.07281C790.533 4.09741 794.585 0.0585466 799.577 0.0585466H846.209C851.201 0.0585466 855.254 4.09741 855.254 9.07281V332.474C855.254 337.449 851.201 341.488 846.209 341.488H802.573C799.93 341.488 797.404 340.317 795.643 338.269L609.527 118.122C604.124 111.683 593.552 115.546 593.552 123.917V332.415C593.552 337.391 589.5 341.43 584.508 341.43H537.876C532.884 341.43 528.832 337.391 528.832 332.415V9.01426C528.832 4.03886 532.884 0 537.876 0H582.805C585.447 0 587.973 1.17069 589.676 3.16085L589.735 3.27794Z" fill="#ffffff"/><path d="M990.851 3.80473L1063.74 104.191C1067.32 109.166 1074.72 109.166 1078.36 104.191L1152.18 3.74618C1153.89 1.40482 1156.59 0.0585466 1159.47 0.0585466H1215.55C1223.01 0.0585466 1227.24 8.54599 1222.78 14.4579L1105.96 169.925C1104.79 171.505 1104.14 173.378 1104.14 175.31V332.415C1104.140 337.391 1100.09 341.43 1095.1 341.43H1047C1042.01 341.43 1037.95 337.391 1037.95 332.415V174.841C1037.95 172.91 1037.31 170.978 1036.13 169.398L918.672 14.4579C914.15 8.54599 918.437 0 925.896 0H983.569C986.447 0 989.207 1.40482 990.91 3.74618L990.851 3.80473Z" fill="#ffffff"/><path d="M1353.74 9.12949V280.962C1353.74 285.937 1357.79 289.976 1362.78 289.976H1510.96C1515.95 289.976 1520 294.015 1520 298.99V332.53C1520 337.506 1515.95 341.545 1510.96 341.545H1296.59C1291.6 341.545 1287.55 337.506 1287.55 332.53V9.12949C1287.55 4.15409 1291.6 0.115234 1296.59 0.115234H1344.69C1349.68 0.115234 1353.74 4.15409 1353.74 9.12949Z" fill="#ffffff"/></svg></div>
+  </div>
+
+  <div class="slide theme-warm" data-index="5">
+    <div class="eyebrow">What we need from OGI</div>
+    <div class="slide-title md">Six answers <em>finish the build.</em></div>
+    <div class="asks">
+      <div class="ask"><div class="n">01</div><div><b>Fencing and barriers</b><span>Is PressLock Fence the data center fencing answer? And what goes in the data hall as a barrier?</span></div></div>
+      <div class="ask"><div class="n">02</div><div><b>Past data center jobs</b><span>Five to seven, by state and owner. Variety over volume.</span></div></div>
+      <div class="ask"><div class="n">03</div><div><b>The campus map, checked</b><span>Estimating confirms the seven places and flags anything missing.</span></div></div>
+      <div class="ask"><div class="n">04</div><div><b>What exists for specifiers</b><span>CAD details and submittal documents. The spec package is built from these.</span></div></div>
+      <div class="ask"><div class="n">05</div><div><b>The fiberglass follow-up</b><span>The conductivity question, and whether OGI has an answer to offer specifiers.</span></div></div>
+      <div class="ask"><div class="n">06</div><div><b>The Southwest Electric intro</b><span>Louis to Michael, to open the power-generation lane.</span></div></div>
+    </div>
+    <div class="slide-badge">6 / 7</div>
+    <div class="slide-wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 346" fill="none"><path d="M67.2911 5.50427L153.389 200.364C156.561 207.564 166.839 207.505 169.951 200.306L253.818 5.56281C255.227 2.22637 258.516 0.119141 262.099 0.119141H311.726C318.245 0.119141 322.591 6.79204 320.007 12.704L176.588 340.495C175.178 343.773 171.889 345.88 168.307 345.88H157.031C153.448 345.88 150.277 343.773 148.808 340.554L0.808551 12.821C-1.89304 6.85055 2.51172 0.119141 9.03077 0.119141H59.0101C62.5926 0.119141 65.8228 2.22636 67.2911 5.50427Z" fill="#0D5A67"/><path d="M449.203 9.12949V332.53C449.203 337.506 445.151 341.545 440.159 341.545H392.059C387.067 341.545 383.014 337.506 383.014 332.53V9.12949C383.014 4.15409 387.067 0.115234 392.059 0.115234H440.159C445.151 0.115234 449.203 4.15409 449.203 9.12949Z" fill="#0D5A67"/><path d="M589.735 3.27794L774.617 219.737C780.079 226.117 790.533 222.254 790.533 213.884V9.07281C790.533 4.09741 794.585 0.0585466 799.577 0.0585466H846.209C851.201 0.0585466 855.254 4.09741 855.254 9.07281V332.474C855.254 337.449 851.201 341.488 846.209 341.488H802.573C799.93 341.488 797.404 340.317 795.643 338.269L609.527 118.122C604.124 111.683 593.552 115.546 593.552 123.917V332.415C593.552 337.391 589.5 341.43 584.508 341.43H537.876C532.884 341.43 528.832 337.391 528.832 332.415V9.01426C528.832 4.03886 532.884 0 537.876 0H582.805C585.447 0 587.973 1.17069 589.676 3.16085L589.735 3.27794Z" fill="#0D5A67"/><path d="M990.851 3.80473L1063.74 104.191C1067.32 109.166 1074.72 109.166 1078.36 104.191L1152.18 3.74618C1153.890 1.40482 1156.59 0.0585466 1159.47 0.0585466H1215.55C1223.01 0.0585466 1227.24 8.54599 1222.78 14.4579L1105.96 169.925C1104.79 171.505 1104.14 173.378 1104.14 175.31V332.415C1104.14 337.391 1100.09 341.43 1095.1 341.43H1047C1042.01 341.43 1037.95 337.391 1037.95 332.415V174.841C1037.95 172.91 1037.31 170.978 1036.13 169.398L918.672 14.4579C914.15 8.54599 918.437 0 925.896 0H983.569C986.447 0 989.207 1.40482 990.91 3.74618L990.851 3.80473Z" fill="#0D5A67"/><path d="M1353.74 9.12949V280.962C1353.74 285.937 1357.79 289.976 1362.78 289.976H1510.96C1515.95 289.976 1520 294.015 1520 298.99V332.53C1520 337.506 1515.95 341.545 1510.96 341.545H1296.59C1291.6 341.545 1287.55 337.506 1287.55 332.53V9.12949C1287.55 4.15409 1291.6 0.115234 1296.59 0.115234H1344.69C1349.68 0.115234 1353.74 4.15409 1353.74 9.12949Z" fill="#0D5A67"/></svg></div>
+  </div>
+
+  <div class="slide theme-dark" data-index="6">
+    <div class="eyebrow">Decisions today</div>
+    <div class="slide-title md">Four calls <em>before we leave.</em></div>
+    <div class="decisions">
+      <div class="decision"><div class="n">1</div><div><b>Fencing on the page.</b><span>Keep PressLock Fence as the answer, or hold the fencing card for Kevin's spec.</span></div></div>
+      <div class="decision"><div class="n">2</div><div><b>What the spec package sends today.</b><span>Someone fills out the form. What do they get on day one?</span></div></div>
+      <div class="decision"><div class="n">3</div><div><b>Launch the page now.</b><span>Go live before the spec package and guides are done, and add them as they land.</span></div></div>
+      <div class="decision"><div class="n">4</div><div><b>Who signs off.</b><span>One name to approve the page so it can go live.</span></div></div>
+    </div>
+    <div class="slide-badge">7 / 7</div>
+    <div class="slide-wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 346" fill="none"><path d="M67.2911 5.50427L153.389 200.364C156.561 207.564 166.839 207.505 169.951 200.306L253.818 5.56281C255.227 2.22637 258.516 0.119141 262.099 0.119141H311.726C318.245 0.119141 322.591 6.79204 320.007 12.704L176.588 340.495C175.178 343.773 171.889 345.88 168.307 345.88H157.031C153.448 345.88 150.277 343.773 148.808 340.554L0.808551 12.821C-1.89304 6.85055 2.51172 0.119141 9.03077 0.119141H59.0101C62.5926 0.119141 65.8228 2.22636 67.2911 5.50427Z" fill="#ffffff"/><path d="M449.203 9.12949V332.53C449.203 337.506 445.151 341.545 440.159 341.545H392.059C387.067 341.545 383.014 337.506 383.014 332.53V9.12949C383.014 4.15409 387.067 0.115234 392.059 0.115234H440.159C445.151 0.115234 449.203 4.15409 449.203 9.12949Z" fill="#ffffff"/><path d="M589.735 3.27794L774.617 219.737C780.079 226.117 790.533 222.254 790.533 213.884V9.07281C790.533 4.09741 794.585 0.0585466 799.577 0.0585466H846.209C851.201 0.0585466 855.254 4.09741 855.254 9.07281V332.474C855.254 337.449 851.201 341.488 846.209 341.488H802.573C799.93 341.488 797.404 340.317 795.643 338.269L609.527 118.122C604.124 111.683 593.552 115.546 593.552 123.917V332.415C593.552 337.391 589.5 341.43 584.508 341.43H537.876C532.884 341.43 528.832 337.391 528.832 332.415V9.01426C528.832 4.03886 532.884 0 537.876 0H582.805C585.447 0 587.973 1.17069 589.676 3.16085L589.735 3.27794Z" fill="#ffffff"/><path d="M990.851 3.80473L1063.74 104.191C1067.32 109.166 1074.72 109.166 1078.36 104.191L1152.18 3.74618C1153.89 1.40482 1156.59 0.0585466 1159.47 0.0585466H1215.55C1223.01 0.0585466 1227.24 8.54599 1222.78 14.4579L1105.96 169.925C1104.79 171.505 1104.14 173.378 1104.14 175.31V332.415C1104.140 337.391 1100.09 341.43 1095.1 341.43H1047C1042.01 341.43 1037.95 337.391 1037.95 332.415V174.841C1037.95 172.91 1037.31 170.978 1036.13 169.398L918.672 14.4579C914.15 8.54599 918.437 0 925.896 0H983.569C986.447 0 989.207 1.40482 990.91 3.74618L990.851 3.80473Z" fill="#ffffff"/><path d="M1353.74 9.12949V280.962C1353.74 285.937 1357.79 289.976 1362.78 289.976H1510.96C1515.95 289.976 1520 294.015 1520 298.99V332.53C1520 337.506 1515.95 341.545 1510.96 341.545H1296.59C1291.6 341.545 1287.55 337.506 1287.55 332.53V9.12949C1287.55 4.15409 1291.6 0.115234 1296.59 0.115234H1344.69C1349.68 0.115234 1353.74 4.15409 1353.74 9.12949Z" fill="#ffffff"/></svg></div>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<button class="nav-btn prev" id="prevBtn" disabled>&#8592;</button>
+<button class="nav-btn next" id="nextBtn">&#8594;</button>
+<div class="progress-bar" id="progressBar" style="width: 14.29%"></div>
+<div class="slide-counter" id="slideCounter">1 / 7</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const progressBar = document.getElementById('progressBar');
+  const slideCounter = document.getElementById('slideCounter');
+
+  function goTo(index) {
+    if (index < 0 || index >= total) return;
+    const outgoing = slides[current];
+    outgoing.classList.add('exiting');
+    outgoing.classList.remove('active');
+    setTimeout(() => outgoing.classList.remove('exiting'), 350);
+    current = index;
+    slides[current].classList.add('active');
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    progressBar.style.width = ((current + 1) / total * 100) + '%';
+    slideCounter.textContent = (current + 1) + ' / ' + total;
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault(); goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault(); goTo(current - 1);
+    }
+  });
+
+  // Fit each slide's content to the screen: wrap it, then scale down if it overflows.
+  slides.forEach(s => {
+    const inner = document.createElement('div');
+    inner.className = 'slide-inner';
+    [...s.children].forEach(c => {
+      if (!c.classList.contains('slide-badge') && !c.classList.contains('slide-wordmark')) inner.appendChild(c);
+    });
+    s.insertBefore(inner, s.firstChild);
+  });
+  function fitSlides() {
+    slides.forEach(s => {
+      const inner = s.querySelector('.slide-inner');
+      inner.style.transform = 'none';
+      const cs = getComputedStyle(s);
+      const availH = s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const availW = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const scale = Math.min(1, availH / inner.scrollHeight, availW / inner.scrollWidth);
+      inner.style.transform = scale < 1 ? 'scale(' + scale.toFixed(3) + ')' : 'none';
+    });
+  }
+  fitSlides();
+  window.addEventListener('resize', fitSlides);
+  document.fonts && document.fonts.ready.then(fitSlides);
+
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) dx < 0 ? goTo(current + 1) : goTo(current - 1);
+  });
+</script>
